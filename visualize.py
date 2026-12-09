@@ -34,7 +34,7 @@ args = p.parse_args()
 res = Path(args.results); fig_dir = res / "figures"; fig_dir.mkdir(exist_ok=True)
 COL = ["#4c72b0", "#dd8452", "#55a868", "#c44e52"]
 
-state = torch.load(res / "varnet_best.pt", map_location="cpu")
+state = torch.load(res / "varnet_best.pt", map_location="cpu", weights_only=True)
 samples = state["feft.alpha"].numel()
 model = VARnet(samples=samples); model.load_state_dict(state); model.eval()
 rng = np.random.default_rng(123)
@@ -73,7 +73,8 @@ fig, ax = plt.subplots(1, 2, figsize=(12, 4))
 ax[0].plot(init, label="initial k / samples"); ax[0].plot(alpha, label="learned")
 ax[0].set_xlabel("output index k"); ax[0].set_ylabel("alpha_k (fraction of N-1)"); ax[0].legend()
 ax[0].set_title("Finite-embedding Fourier transform: frequency positions")
-ax[1].hist(alpha - init, bins=60, color="#4c72b0"); ax[1].set_title("Shift from initial position")
+ax[1].hist((alpha - init) * samples, bins=60, color="#4c72b0")
+ax[1].set_xlabel("shift (grid steps of 1/samples)"); ax[1].set_title("Shift from initial position")
 fig.tight_layout(); fig.savefig(fig_dir / "3_learned_frequencies.png", dpi=130); plt.close(fig)
 
 # --------------------------------------- predictions on fresh curves -------
@@ -100,7 +101,7 @@ for lo, hi in zip(edges[:-1], edges[1:]):
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.bar(mids, f1s, color="#4c72b0"); ax.set_ylim(0, 1.12)
 ax.set_xlabel("variable-curve spread / reported error (quintiles)"); ax.set_ylabel("macro F1")
-ax.set_title("Performance by signal strength")
+ax.set_title("Performance by signal strength\n(each bar: one quintile of variable curves + all constant curves)", fontsize=10)
 for i, v in enumerate(f1s): ax.text(i, v + 0.02, f"{v:.2f}", ha="center")
 fig.tight_layout(); fig.savefig(fig_dir / "4_f1_by_snr.png", dpi=130); plt.close(fig)
 
