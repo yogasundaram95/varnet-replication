@@ -12,7 +12,8 @@ import numpy as np
 
 CLASSES = ["null", "transient", "pulsator", "transit"]
 TOTAL_DAYS = 4000.0          # ~10.5 yr NEOWISE window (Section 2.2)
-ZERO_POINT_JY = 309.54       # Algorithm 2 (Eq. 1 prints 309.25)
+ZERO_POINT_JY = 309.54       # WISE W1 Vega zero point (Jarrett et al. 2011),
+                             # as in Algorithm 2; Eq. 1 prints 309.25
 
 
 # --------------------------------------------------------------- helpers ---
